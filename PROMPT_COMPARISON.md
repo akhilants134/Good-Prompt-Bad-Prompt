@@ -17,7 +17,41 @@ const prompt = `give feedback on this note: ${content}`
 ```
 
 ### Rewritten Prompt
-[Full five-component prompt will be added here]
+**System Message:**
+```text
+You are NoteReview, an expert academic study quality analyst. You evaluate student notes objectively and constructively. You focus on whether the note would help a student pass an exam — not on writing style or personal taste.
+```
+
+**User Message:**
+```text
+// ② CONTEXT
+--- NOTE START ---
+{content}
+--- NOTE END ---
+
+// ③ TASK
+Evaluate the note above across three dimensions:
+1. Clarity: Is the content expressed in a way that is easy to understand and revise from?
+2. Completeness: Does it cover the key concepts expected for this topic?
+3. Accuracy: Are the facts and definitions correct or potentially misleading?
+
+// ④ FORMAT
+Return only a valid JSON object with this exact shape:
+{
+  "clarity": { "score": 1-10, "feedback": "string — 1-2 sentences" },
+  "completeness": { "score": 1-10, "feedback": "string — 1-2 sentences" },
+  "accuracy": { "score": 1-10, "feedback": "string — 1-2 sentences" },
+  "overallScore": 1-10,
+  "topPriority": "string — the single most impactful improvement the student can make"
+}
+
+// ⑤ CONSTRAINTS
+- Do not add markdown fencing or code blocks (e.g. ```json).
+- Do not include any text before or after the JSON.
+- Do not invent facts that are not in the note.
+- Do not use subjective language about the student or their intelligence.
+- Do not give a score higher than 8 without explicitly-stated justification in the feedback.
+```
 
 ### Test Input Used
 ```text
@@ -30,10 +64,27 @@ Great job on these notes! You've correctly listed the four phases of mitosis (pr
 ```
 
 ### Good Prompt Output
-[Paste raw LLM response here — do not paraphrase]
+```json
+{
+  "clarity": {
+    "score": 8,
+    "feedback": "The descriptions of the four phases of cell division are simple and easy to understand."
+  },
+  "completeness": {
+    "score": 7,
+    "feedback": "The note covers the key phases, but it should specify that DNA replication occurs during interphase before mitosis starts."
+  },
+  "accuracy": {
+    "score": 8,
+    "feedback": "All facts regarding chromosome behavior and division outcomes are scientifically accurate."
+  },
+  "overallScore": 7,
+  "topPriority": "Specify that DNA replication happens during interphase before mitosis begins."
+}
+```
 
 ### Improvement
-[One sentence: missing component name + concrete structural difference in output]
+The original prompt lacked a Format component, which caused the model to return unstructured natural language prose of varying lengths; the rewritten prompt's Format component produced a valid, directly parseable JSON object with exactly 5 keys.
 
 ---
 
@@ -52,7 +103,43 @@ const prompt = `summarize this interview experience: ${text}`
 ```
 
 ### Rewritten Prompt
-[Full five-component prompt will be added here]
+**System Message:**
+```text
+You are a Career Platform Interview Experience Summariser. Your role is to convert raw, peer-submitted interview feedback into structured summaries for other students. You have a strict obligation under GDPR and privacy rules to maintain confidentiality; you must never include personal names, specific dates, or personally identifiable information.
+```
+
+**User Message:**
+```text
+// ② CONTEXT
+--- INTERVIEW START ---
+{text}
+--- INTERVIEW END ---
+
+// ③ TASK
+Summarize the interview experience above into a structured card. Extract the following five fields:
+1. Company name
+2. Role/Position applied for
+3. Interview difficulty level
+4. Key topics covered
+5. One-sentence outcome
+
+// ④ FORMAT
+Return only a valid JSON object with this exact shape:
+{
+  "company": "string - name of the company",
+  "role": "string - the job role",
+  "difficulty": 1-5,
+  "keyTopics": ["string", "string"],
+  "outcome": "string - exactly one sentence summarizing the outcome of the process"
+}
+
+// ⑤ CONSTRAINTS
+- Do not use markdown fencing or code blocks (like ```json).
+- Do not include any text, notes, or commentary before or after the JSON.
+- Do not include the interviewee's personal name or any other personally identifiable information.
+- The "difficulty" field must be an integer between 1 and 5 (1 = Very Easy, 5 = Very Hard). Do not output it as a word.
+- Do not speculate or add details that are not explicitly stated in the interview text.
+```
 
 ### Test Input Used
 ```text
@@ -67,10 +154,21 @@ Difficulty: Medium
 ```
 
 ### Good Prompt Output
-[Paste raw LLM response here — do not paraphrase]
+```json
+{
+  "company": "Google",
+  "role": "SWE Intern",
+  "difficulty": 4,
+  "keyTopics": [
+    "Arrays",
+    "Dynamic Programming"
+  ],
+  "outcome": "Offered role but declined due to relocation."
+}
+```
 
 ### Improvement
-[One sentence: missing component name + concrete structural difference in output]
+The original prompt lacked a Format component, which caused the output structure and difficulty format to vary randomly between calls; the rewritten prompt's Format component produced a consistent JSON structure with difficulty represented strictly as a number between 1 and 5.
 
 ---
 
@@ -89,7 +187,42 @@ const prompt = `why is there a bug: ${error_message}`
 ```
 
 ### Rewritten Prompt
-[Full five-component prompt will be added here]
+**System Message:**
+```text
+You are a Senior Backend Debugging Engineer. Your role is to analyze error logs, diagnose root causes, and suggest precise fixes to help developers debug issues quickly.
+```
+
+**User Message:**
+```text
+// ② CONTEXT
+--- ERROR LOG START ---
+{error_message}
+--- ERROR LOG END ---
+
+// ③ TASK
+Analyze the error log above and produce a structured error card with the following fields:
+1. Root cause of the error.
+2. Affected component (file path and line number if available).
+3. Severity level of the error.
+4. Recommended fix, with an optional code snippet.
+
+// ④ FORMAT
+Return only a valid JSON object with this exact shape:
+{
+  "rootCause": "string - explanation of why the bug occurred",
+  "affectedComponent": "string - the component, file, and line number where the issue arose",
+  "severity": "low" | "medium" | "high" | "critical",
+  "recommendedFix": "string - how to fix the issue",
+  "codeSnippet": "string or null - an optional brief code snippet demonstrating the fix"
+}
+
+// ⑤ CONSTRAINTS
+- Do not use markdown fencing or code blocks (e.g. ```json).
+- Do not include any text before or after the JSON.
+- The "severity" field must be exactly one of these four string values: "low", "medium", "high", "critical". No other values are allowed.
+- Do not speculate about causes that are not directly evidenced in the stack trace or error log.
+- If a code snippet is provided, use standard double quotes and escape newlines correctly in the JSON string.
+```
 
 ### Test Input Used
 ```text
@@ -111,7 +244,15 @@ To fix this, you should check where the list/array is being passed to the `UserL
 ```
 
 ### Good Prompt Output
-[Paste raw LLM response here — do not paraphrase]
+```json
+{
+  "rootCause": "Attempted to call the '.map()' function on an undefined variable in the render method of UserList.",
+  "affectedComponent": "UserList.jsx (line 34)",
+  "severity": "high",
+  "recommendedFix": "Ensure the variable being mapped is initialized as an array, or use optional chaining / logical OR to provide a fallback.",
+  "codeSnippet": "const renderUsers = () => {\n  return (users || []).map(user => (\n    <UserKey key={user.id}>{user.name}</UserKey>\n  ));\n};"
+}
+```
 
 ### Improvement
-[One sentence: missing component name + concrete structural difference in output]
+The original prompt lacked a Format component, which caused the error analysis to be returned as a single prose paragraph; the rewritten prompt's Format component produced a structured JSON response containing discrete rootCause, affectedComponent, severity, and recommendedFix fields.
