@@ -25,7 +25,9 @@ Mitosis is when cells divide. There are 4 phases. Prophase is when chromosomes c
 ```
 
 ### Bad Prompt Output
-[Paste raw LLM response here — do not paraphrase]
+```text
+Great job on these notes! You've correctly listed the four phases of mitosis (prophase, metaphase, anaphase, telophase) and their key events, as well as the replication of DNA and the general purpose of the process. To make it even better, you could specify that DNA replication occurs during interphase. Grade: A-
+```
 
 ### Good Prompt Output
 [Paste raw LLM response here — do not paraphrase]
@@ -58,7 +60,11 @@ I interviewed at Google for a SWE intern role in March. The interview had 3 roun
 ```
 
 ### Bad Prompt Output
-[Paste raw LLM response here — do not paraphrase]
+```text
+Google Interview Summary for SWE Intern:
+The candidate had 3 rounds of interviews in March (1 screening, 2 technical) covering arrays and DP. The candidate solved the first problem but struggled with the DP one. Despite this, the friendly interviewers gave positive feedback, leading to an offer which the candidate turned down due to relocation.
+Difficulty: Medium
+```
 
 ### Good Prompt Output
 [Paste raw LLM response here — do not paraphrase]
@@ -95,7 +101,14 @@ TypeError: Cannot read properties of undefined (reading 'map')
 ```
 
 ### Bad Prompt Output
-[Paste raw LLM response here — do not paraphrase]
+```text
+The error `TypeError: Cannot read properties of undefined (reading 'map')` means that you are trying to call the `.map()` method on a variable that is currently `undefined` instead of an array.
+
+This is happening in the `UserList` component inside the `render` method at line 34 of `/app/components/UserList.jsx`. 
+
+To fix this, you should check where the list/array is being passed to the `UserList` component (probably as a prop) and ensure it has a default value or is initialized before calling `.map()`. For example:
+`users && users.map(...)` or `(users || []).map(...)`.
+```
 
 ### Good Prompt Output
 [Paste raw LLM response here — do not paraphrase]
